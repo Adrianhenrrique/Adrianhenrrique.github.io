@@ -30,6 +30,13 @@
   --lh-sb-light: #72e6bd;
   --lh-sb-hover: #b7ffe2;
 }
+:root[data-lh-scroll="transf"] {
+  --lh-sb-track: #0d0f24;
+  --lh-sb-line: #3a3466;
+  --lh-sb-dark: #6a52d6;
+  --lh-sb-light: #b4a2ff;
+  --lh-sb-hover: #ddd3ff;
+}
 
 /* Chromium, WebKit, Safari: a alça muda de cor em cada página. */
 ::-webkit-scrollbar {

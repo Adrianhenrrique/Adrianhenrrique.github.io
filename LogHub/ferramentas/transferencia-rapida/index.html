@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-lh-scroll="transf">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080d1a">
+<title>Transferência Rápida</title>
+<style>
+  body[data-loghub-style="transf"]{--acc:#a48cf5;--acc-forte:#8d72ee;--acc-tinta:#150a33;--ok:#78e4b5;--erro:#ff9ba9;--mut:#9eb2cd;--linha:#30445f;color-scheme:dark;margin:0}
+  body[data-loghub-style="transf"] .fita{height:4px;background:linear-gradient(90deg,#5b46b8,#a48cf5,#6fc6f0)}
+  body[data-loghub-style="transf"] main{max-width:1180px;padding:40px 24px 60px;display:grid;gap:18px}
+  h1{font-size:clamp(27px,3.3vw,39px);font-weight:820;letter-spacing:-1.2px;margin:0}
+  .sub{max-width:780px;font-size:14px;line-height:1.75;margin:10px 0 0}
+  .card{padding:22px;min-width:0}
+  .card h2{font-size:15px;margin:0 0 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .card h2.sub2{margin-top:22px}
+  [hidden]{display:none!important}
+  body[data-loghub-style="transf"] *,body[data-loghub-style="transf"] *::before,body[data-loghub-style="transf"] *::after{box-sizing:border-box}
+  button{border:1px solid #3f3a6b;background:#1d2342;color:#e2e0ff;padding:10px 16px;cursor:pointer;font-size:13px;min-height:40px}
+  button.principal{background:var(--acc);border-color:var(--acc);color:var(--acc-tinta)}
+  button.mini{min-height:32px;padding:6px 11px;font-size:12px}
+  button.perigo{color:var(--erro)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  input[type=text]{min-height:44px;width:100%;border:1px solid #3a4e6d;background:#0b1627;color:#eef6ff;border-radius:10px;padding:10px 14px;font:700 18px/1 Consolas,monospace;letter-spacing:4px;text-transform:uppercase}
+  input[type=text]::placeholder{font:400 13px/1 Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:#7e93b2}
+  textarea{width:100%;min-height:96px;border:1px solid #334962;padding:12px 14px;resize:vertical;font-size:14px}
+  .linha{display:flex;gap:10px;align-items:center;margin-top:10px}
+  .linha input{flex:1}
+
+  .parear{display:grid;grid-template-columns:250px 1fr;gap:28px;align-items:center}
+  .qrbox{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .qr{width:220px;min-height:220px;display:grid;place-items:center;background:#0b1627;border:1px solid #334962;border-radius:14px;color:var(--mut);font-size:13px;text-align:center;padding:10px}
+  .qr svg{width:100%;height:auto;border-radius:8px;display:block}
+  .codigo{text-align:center}
+  .codigo span{display:block;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:1.2px;font-weight:700}
+  .codigo strong{font:800 30px/1.2 Consolas,monospace;letter-spacing:6px;color:#d9ceff}
+  .passos ol{margin:0 0 6px;padding-left:20px;color:#c6d4e8;font-size:14px;line-height:1.8}
+  .estado{min-height:22px;margin:12px 0 0;font-size:13px;color:var(--mut)}
+  .estado.erro{color:var(--erro)} .estado.ok{color:var(--ok)}
+  .dica{color:var(--mut);font-size:12px;line-height:1.6;margin:8px 0 0}
+  .conectado{display:flex;align-items:center;gap:14px}
+  .conectado .ponto{width:12px;height:12px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 5px #78e4b522;flex:none}
+  .conectado div{flex:1;min-width:0}
+  .conectado strong{display:block;font-size:16px}
+  .conectado small{color:var(--mut);font-size:13px}
+
+  .grade{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;align-items:start}
+  .drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px dashed #3d4f6c;border-radius:14px;padding:30px 14px;text-align:center;cursor:pointer;transition:.15s}
+  .drop:hover,.drop.over{border-color:var(--acc);background:#a48cf50f}
+  .drop b{font-size:17px}
+  .drop span{color:var(--mut);font-size:13px}
+  .drop input{display:none}
+  .drop .espera{display:none}
+  .drop.desligado{opacity:.55;cursor:not-allowed}
+  .drop.desligado .espera{display:block;color:#d9ceff}
+  .drop.desligado .so-pc{display:none}
+  body.celular .so-pc{display:none}
+
+  .item{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid #29405d}
+  .item:first-child{border-top:0}
+  .seta{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:15px}
+  .seta.envio{background:#2a2252;color:#cbbcff}
+  .seta.recebe{background:#173d38;color:#8ce8c7}
+  .info{flex:1;min-width:0}
+  .nome{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+  .meta{color:var(--mut);font-size:12px;font-variant-numeric:tabular-nums}
+  .barra{height:6px;background:#0b1627;border-radius:99px;overflow:hidden;margin-top:6px}
+  .barra i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+  .item.feito .barra i{background:var(--ok)} .item.falhou .barra i{background:var(--erro)}
+  .item.feito .meta{color:var(--ok)} .item.falhou .meta{color:var(--erro)}
+  .acoes{display:flex;gap:6px;flex:none}
+  .vazio{color:var(--mut);font-size:13px;margin:2px 0}
+  .txt{white-space:pre-wrap;word-break:break-word;max-height:130px;overflow:auto;font-size:14px}
+
+  details.card summary{cursor:pointer;font-weight:700;font-size:14px}
+  details.card ul{margin:12px 0 0;padding-left:20px;color:#c6d4e8;font-size:13px;line-height:1.75}
+  details.card a{color:#b9a6ff}
+
+  #aviso{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140px);background:#1d2342;border:1px solid #4a4380;color:#ece8ff;padding:11px 18px;border-radius:11px;font-size:14px;transition:transform .25s;z-index:40;max-width:92vw;text-align:center}
+  #aviso.on{transform:translate(-50%,0)}
+
+  @media(max-width:860px){.grade{grid-template-columns:1fr}.parear{grid-template-columns:1fr;justify-items:center;text-align:left}.passos{width:100%}}
+  @media(max-width:560px){body[data-loghub-style="transf"] main{padding:26px 14px 40px}.card{padding:17px}.qr{width:200px;min-height:200px}}
+</style>
+<meta name="logihub-build" content="20261207-loghub-transferencia-v1-11"><link rel="stylesheet" href="../../assets/tools.css"><link rel="stylesheet" href="../../assets/scrollbars.css?v=1-8">
+</head>
+<body data-logihub-page="tool" data-loghub-style="transf"><nav id="loghub-nav" aria-label="Navegação do LogHub">
+  <div class="hub-nav-inner">
+    <div class="hub-identity">
+      <a class="hub-brand" href="../../index.html?_lh=20261207-loghub-transferencia-v1-11" aria-label="LogHub - página inicial"><span class="hub-mark" aria-hidden="true">◇</span><span>Log<strong>Hub</strong></span></a>
+      <span class="hub-divider" aria-hidden="true"></span>
+      <a class="hub-home" href="../../index.html?_lh=20261207-loghub-transferencia-v1-11"><span class="hub-arrow" aria-hidden="true">←</span> Voltar ao painel</a>
+    </div>
+    <div class="hub-links" aria-label="Alternar ferramenta">
+      <span class="hub-switch-label">Ferramentas</span>
+      <a href="../cargoquery/index.html?_lh=20261207-loghub-transferencia-v1-11">CargoQuery</a>
+      <a href="../separador/index.html?_lh=20261207-loghub-transferencia-v1-11">Separador</a>
+      <a href="../importar-caixas/index.html?_lh=20261207-loghub-transferencia-v1-11">Importar Caixas</a>
+      <a href="../transferencia-rapida/index.html?_lh=20261207-loghub-transferencia-v1-11" aria-current="page">Transferência</a>
+    </div>
+  </div>
+</nav>
+<div class="fita" aria-hidden="true"></div>
+<main>
+  <div>
+    <h1>Transferência Rápida</h1>
+    <p class="sub">Mande arquivos e textos entre celular e PC pelo navegador. Os arquivos vão direto de um aparelho para o outro pela rede local, sem passar por nenhum servidor.</p>
+  </div>
+
+  <section class="card" id="conexao" aria-label="Conexão">
+    <div class="parear" id="painelParear">
+      <div class="qrbox">
+        <div class="qr" id="qr">Preparando…</div>
+        <div class="codigo"><span>Código deste aparelho</span><strong id="meuCodigo">······</strong></div>
+      </div>
+      <div class="passos">
+        <h2>Conectar o outro aparelho</h2>
+        <ol>
+          <li>No celular, abra a câmera e leia o QR code.</li>
+          <li>Ou abra esta ferramenta no outro aparelho e digite o código dele aqui:</li>
+        </ol>
+        <form class="linha" id="formConectar" autocomplete="off">
+          <input type="text" id="codigoOutro" maxlength="6" placeholder="Código do outro aparelho" inputmode="text" autocapitalize="characters" spellcheck="false" aria-label="Código do outro aparelho">
+          <button type="submit" class="principal">Conectar</button>
+        </form>
+        <p class="estado" id="estado" role="status" aria-live="polite">Preparando…</p>
+        <p class="dica">Os dois aparelhos precisam estar na <b>mesma rede Wi-Fi</b>, ou ligados no cabo com a ancoragem USB ativa.</p>
+      </div>
+    </div>
+    <div class="conectado" id="painelConectado" hidden>
+      <span class="ponto" aria-hidden="true"></span>
+      <div><strong>Conectado</strong><small id="nomeOutro">outro aparelho</small></div>
+      <button type="button" class="perigo" id="desconectar">Desconectar</button>
+    </div>
+  </section>
+
+  <div class="grade">
+    <section class="card">
+      <h2>Enviar arquivos</h2>
+      <label class="drop desligado" id="drop">
+        <input type="file" id="arquivos" multiple disabled>
+        <b>Escolher arquivos</b>
+        <span class="so-pc">ou arraste e solte aqui</span>
+        <span class="espera">Conecte um aparelho primeiro</span>
+      </label>
+      <h2 class="sub2">Transferências <button type="button" class="mini" id="limparLista" hidden>Limpar concluídas</button></h2>
+      <div id="lista"><p class="vazio">Nada por aqui ainda.</p></div>
+    </section>
+
+    <section class="card">
+      <h2>Texto rápido</h2>
+      <textarea id="texto" placeholder="Cole um link, código ou recado…" spellcheck="false"></textarea>
+      <div class="linha"><button type="button" class="principal" id="enviarTexto" disabled>Enviar texto</button></div>
+      <div id="textos" style="margin-top:6px"></div>
+    </section>
+  </div>
+
+  <details class="card">
+    <summary>Dicas e perguntas comuns</summary>
+    <ul>
+      <li><b>Não conecta?</b> Confira se os dois estão no mesmo Wi-Fi. Redes de empresa e de visitantes costumam bloquear a ligação direta entre aparelhos.</li>
+      <li><b>Pelo cabo:</b> ligue o cabo e ative <i>Ancoragem USB</i> no celular. A ligação passa a ir pelo cabo. Atenção: o PC pode passar a usar a internet do celular.</li>
+      <li><b>Mais velocidade:</b> prefira Wi-Fi 5 GHz e mantenha as duas telas abertas durante o envio. Celulares pausam abas em segundo plano.</li>
+      <li><b>Privacidade:</b> um serviço público (PeerJS) só ajuda os aparelhos a se encontrarem. O conteúdo dos arquivos vai direto, criptografado, de um aparelho para o outro.</li>
+      <li><b>Arquivos muito grandes</b> (vários GB) ficam na memória do navegador até você salvar. Para isso existe a versão com servidor local, que também funciona pelo cabo via ADB: <a href="servidor-local/LEIA-ME.md">servidor-local</a>.</li>
+    </ul>
+  </details>
+</main>
+<div id="aviso" role="status" aria-live="polite"></div>
+<!-- Mantém o nav-sync.js sem recarregar a página enquanto houver conexão ativa. -->
+<textarea id="lh-guard" hidden aria-hidden="true" tabindex="-1"></textarea>
+
+<script src="../../assets/peerjs.min.js?v=1-5-5"></script>
+<script src="../../assets/qrcode-generator.js?v=1-4-4"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const PREFIXO = 'loghub-tr-';
+  const ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const BLOCO = 64 * 1024;            // tamanho de cada mensagem no canal
+  const LEITURA = 4 * 1024 * 1024;    // quanto do arquivo é lido por vez
+  const LIMITE_FILA = 8 * 1024 * 1024; // pausa o envio quando o canal acumula isso
+  const AGRUPAR = 16 * 1024 * 1024;   // junta pedaços recebidos em Blobs deste tamanho
+  // Só STUN: sem TURN, os dados nunca são retransmitidos por servidores de terceiros.
+  const ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+  const EH_CELULAR = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  if (EH_CELULAR) document.body.classList.add('celular');
+
+  const url = new URL(location.href);
+  const codigoAlvo = limparCodigo(url.searchParams.get('c') || '');
+  let peer = null, conn = null, meuCodigo = '', tentativasId = 0, timerConexao = null;
+  let enviando = false, atual = null, travaTela = null;
+  const filaEnvio = [], acks = new Map(), itensEnvio = new Map();
+
+  /* ---------- utilidades ---------- */
+  function limparCodigo(c) { return String(c).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); }
+  function novoCodigo() {
+    const r = crypto.getRandomValues(new Uint8Array(6));
+    return Array.from(r, n => ALFABETO[n % ALFABETO.length]).join('');
+  }
+  function novoId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function nomeAparelho() {
+    const ua = navigator.userAgent;
+    const so = /Android/i.test(ua) ? 'Android' : /iPhone|iPad|iPod/i.test(ua) ? 'iPhone' : /Windows/i.test(ua) ? 'Windows' : /Mac/i.test(ua) ? 'Mac' : /Linux/i.test(ua) ? 'Linux' : 'Aparelho';
+    const nav = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : '';
+    return nav ? so + ' · ' + nav : so;
+  }
+  function fmtBytes(b) {
+    const u = ['B', 'KB', 'MB', 'GB', 'TB']; let i = 0;
+    while (b >= 1024 && i < u.length - 1) { b /= 1024; i++; }
+    return (i ? b.toFixed(b < 10 ? 2 : 1) : Math.round(b)) + ' ' + u[i];
+  }
+  function fmtDur(s) {
+    if (!isFinite(s) || s < 0) return '…';
+    if (s < 1) return '<1s';
+    if (s < 60) return Math.round(s) + 's';
+    return Math.floor(s / 60) + 'min ' + Math.round(s % 60) + 's';
+  }
+  function el(tag, props, ...filhos) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (k === 'class') e.className = v;
+      else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+      else if (k in e) e[k] = v; else e.setAttribute(k, v);
+    }
+    for (const f of filhos) if (f != null) e.append(f);
+    return e;
+  }
+  let avisoTimer;
+  function avisar(msg, ms) {
+    const a = $('aviso'); a.textContent = msg; a.classList.add('on');
+    clearTimeout(avisoTimer); avisoTimer = setTimeout(() => a.classList.remove('on'), ms || 3200);
+  }
+  function estado(msg, tipo) { const e = $('estado'); e.textContent = msg; e.className = 'estado ' + (tipo || ''); }
+
+  /* ---------- pareamento ---------- */
+  function desenharQR() {
+    const alvo = new URL(location.pathname, location.origin);
+    alvo.searchParams.set('c', meuCodigo);
+    try {
+      const qr = qrcode(0, 'M'); qr.addData(alvo.href); qr.make();
+      $('qr').innerHTML = qr.createSvgTag(5, 3);
+    } catch (_) { $('qr').textContent = alvo.href; }
+  }
+
+  function iniciarPeer() {
+    if (typeof Peer !== 'function') { estado('Não foi possível carregar a biblioteca de conexão. Recarregue a página.', 'erro'); return; }
+    let cod = '';
+    try { cod = localStorage.getItem('loghub-tr-codigo') || ''; } catch (_) {}
+    if (tentativasId > 0 || cod.length !== 6) cod = novoCodigo();
+    meuCodigo = cod;
+    peer = new Peer(PREFIXO + cod, { config: ICE, debug: 0 });
+    peer.on('open', () => {
+      tentativasId = 0;
+      try { localStorage.setItem('loghub-tr-codigo', cod); } catch (_) {}
+      $('meuCodigo').textContent = cod;
+      desenharQR();
+      if (conn) return;
+      if (codigoAlvo) conectar(codigoAlvo);
+      else estado('Pronto. Aguardando o outro aparelho…');
+    });
+    peer.on('connection', c => preparar(c));
+    peer.on('disconnected', () => {
+      setTimeout(() => { if (peer && !peer.destroyed && peer.disconnected) peer.reconnect(); }, 2500);
+    });
+    peer.on('error', err => {
+      const t = err && err.type;
+      if (t === 'unavailable-id') {
+        tentativasId++; peer.destroy();
+        if (tentativasId < 4) iniciarPeer(); else estado('Não foi possível criar um código. Recarregue a página.', 'erro');
+        return;
+      }
+      if (t === 'peer-unavailable') { clearTimeout(timerConexao); estado('Código não encontrado. Confira se a Transferência Rápida está aberta no outro aparelho.', 'erro'); return; }
+      if (t === 'browser-incompatible') { estado('Este navegador não aceita a ligação direta. Use Chrome, Edge, Firefox ou Safari atualizados.', 'erro'); return; }
+      if (/network|server-error|socket-error|socket-closed/.test(t || '')) {
+        if (!conn) estado('Sem acesso ao serviço de pareamento. Verifique a internet e recarregue.', 'erro');
+        return;
+      }
+      if (!conn) estado('Erro: ' + ((err && err.message) || t), 'erro');
+    });
+  }
+
+  function conectar(cod) {
+    cod = limparCodigo(cod);
+    if (cod.length !== 6) { estado('O código tem 6 letras/números.', 'erro'); return; }
+    if (cod === meuCodigo) { estado('Esse é o código deste aparelho. Digite o código do outro.', 'erro'); return; }
+    if (!peer || !peer.open) { estado('Aguarde, preparando…'); return; }
+    estado('Conectando a ' + cod + '…');
+    preparar(peer.connect(PREFIXO + cod, { reliable: true, serialization: 'raw' }));
+  }
+
+  function preparar(c) {
+    clearTimeout(timerConexao);
+    timerConexao = setTimeout(() => {
+      if (c.open) return;
+      estado('Não deu para ligar os dois aparelhos direto. Eles estão na mesma rede Wi-Fi? Redes de empresa e de visitantes costumam bloquear.', 'erro');
+      try { c.close(); } catch (_) {}
+    }, 20000);
+    c.on('open', () => {
+      clearTimeout(timerConexao);
+      if (conn && conn !== c) { try { conn.close(); } catch (_) {} encerrarTransferencias('conexão substituída'); }
+      conn = c;
+      const dc = c.dataChannel;
+      dc.binaryType = 'arraybuffer';
+      dc.bufferedAmountLowThreshold = 1024 * 1024;
+      controle({ t: 'ola', nome: nomeAparelho() });
+      marcarConectado(true);
+      if (url.searchParams.has('c')) {
+        const u = new URL(location.href); u.searchParams.delete('c');
+        history.replaceState(null, '', u.href);
+      }
+    });
+    c.on('data', d => receber(d, c));
+    c.on('close', () => { if (conn === c) desconectado(); });
+    c.on('error', e => { if (conn === c) avisar('Erro na conexão: ' + ((e && e.message) || 'desconhecido')); });
+  }
+
+  function marcarConectado(sim) {
+    $('painelParear').hidden = sim;
+    $('painelConectado').hidden = !sim;
+    $('arquivos').disabled = !sim;
+    $('enviarTexto').disabled = !sim;
+    $('drop').classList.toggle('desligado', !sim);
+    $('lh-guard').value = sim ? 'conectado' : '';
+    if (!sim) { $('nomeOutro').textContent = 'outro aparelho'; estado('Desconectado. Aguardando o outro aparelho…'); }
+  }
+
+  function desconectado() {
+    conn = null;
+    marcarConectado(false);
+    encerrarTransferencias('conexão caiu');
+    avisar('O outro aparelho desconectou.');
+  }
+
+  function encerrarTransferencias(motivo) {
+    for (const it of filaEnvio.splice(0)) falhou(it, motivo);
+    for (const [, r] of acks) r.erro(new Error(motivo));
+    acks.clear();
+    if (atual) { falhou(atual.item, motivo); atual = null; }
+    atualizarTrava();
+  }
+
+  /* ---------- mensagens de controle ---------- */
+  function controle(obj) {
+    if (!conn || conn.dataChannel.readyState !== 'open') return false;
+    conn.dataChannel.send(JSON.stringify(obj));
+    return true;
+  }
+
+  function receber(d, c) {
+    if (c !== conn) return;
+    if (typeof d === 'string') {
+      let m; try { m = JSON.parse(d); } catch (_) { return; }
+      return tratar(m);
+    }
+    if (!atual || atual.ignorar) return;
+    const tam = d.byteLength != null ? d.byteLength : d.size;
+    atual.pedacos.push(d);
+    atual.pendente += tam;
+    atual.recebido += tam;
+    if (atual.pendente >= AGRUPAR) {
+      atual.partes.push(new Blob(atual.pedacos));
+      atual.pedacos = []; atual.pendente = 0;
+    }
+    progresso(atual.item, atual.recebido);
+  }
+
+  function tratar(m) {
+    switch (m.t) {
+      case 'ola': $('nomeOutro').textContent = String(m.nome || 'outro aparelho'); break;
+      case 'meta': {
+        const item = criarItem('recebe', String(m.nome || 'arquivo'), Number(m.tamanho) || 0);
+        atual = { id: m.id, nome: String(m.nome || 'arquivo'), tipo: String(m.tipo || ''), tamanho: Number(m.tamanho) || 0, pedacos: [], partes: [], pendente: 0, recebido: 0, item };
+        item.cancelar = () => { controle({ t: 'recusar', id: m.id }); if (atual && atual.id === m.id) { atual.ignorar = true; } falhou(item, 'cancelado'); };
+        item.inicio = performance.now();
+        atualizarTrava();
+        break;
+      }
+      case 'fim': {
+        if (!atual || atual.id !== m.id) break;
+        const a = atual; atual = null;
+        if (!a.ignorar) {
+          const blob = new Blob(a.partes.concat(a.pedacos), { type: a.tipo || 'application/octet-stream' });
+          concluido(a.item, blob, a.nome);
+          controle({ t: 'ok', id: a.id });
+        }
+        atualizarTrava();
+        break;
+      }
+      case 'cancel':
+        if (atual && atual.id === m.id) { falhou(atual.item, 'cancelado pelo outro aparelho'); atual = null; atualizarTrava(); }
+        break;
+      case 'recusar': {
+        const it = itensEnvio.get(m.id);
+        if (it) { it.cancelado = true; falhou(it, 'recusado pelo outro aparelho'); }
+        break;
+      }
+      case 'ok': { const r = acks.get(m.id); if (r) { acks.delete(m.id); r.ok(); } break; }
+      case 'texto': adicionarTexto(String(m.texto || ''), false); avisar('Texto recebido'); break;
+    }
+  }
+
+  /* ---------- envio de arquivos ---------- */
+  function adicionar(files) {
+    if (!conn) { avisar('Conecte um aparelho primeiro.'); return; }
+    for (const f of files) {
+      const it = criarItem('envio', f.name, f.size);
+      it.file = f; it.id = novoId();
+      it.cancelar = () => {
+        it.cancelado = true;
+        const i = filaEnvio.indexOf(it);
+        if (i >= 0) { filaEnvio.splice(i, 1); falhou(it, 'cancelado'); }
+      };
+      itensEnvio.set(it.id, it);
+      filaEnvio.push(it);
+    }
+    processarEnvio();
+  }
+
+  async function processarEnvio() {
+    if (enviando) return;
+    enviando = true; atualizarTrava();
+    while (filaEnvio.length && conn) {
+      const it = filaEnvio.shift();
+      if (it.cancelado) continue;
+      try { await enviarArquivo(it); }
+      catch (e) { if (!it.feito) falhou(it, (e && e.message) || 'falhou'); }
+    }
+    enviando = false; atualizarTrava();
+  }
+
+  function esperarCanal(dc) {
+    if (dc.bufferedAmount <= LIMITE_FILA) return Promise.resolve();
+    return new Promise((ok, erro) => {
+      const baixo = () => { limpar(); ok(); };
+      const fechou = () => { limpar(); erro(new Error('conexão caiu')); };
+      function limpar() { dc.removeEventListener('bufferedamountlow', baixo); dc.removeEventListener('close', fechou); }
+      dc.addEventListener('bufferedamountlow', baixo);
+      dc.addEventListener('close', fechou);
+    });
+  }
+
+  async function enviarArquivo(it) {
+    const c = conn, dc = c.dataChannel, f = it.file;
+    const sctp = c.peerConnection && c.peerConnection.sctp;
+    const max = Math.max(16 * 1024, Math.min(BLOCO, (sctp && sctp.maxMessageSize) || BLOCO));
+    controle({ t: 'meta', id: it.id, nome: f.name, tamanho: f.size, tipo: f.type });
+    it.inicio = performance.now();
+    it.txt.textContent = 'enviando…';
+    let pos = 0;
+    while (pos < f.size) {
+      if (it.cancelado) { controle({ t: 'cancel', id: it.id }); throw new Error('cancelado'); }
+      if (conn !== c || dc.readyState !== 'open') throw new Error('conexão caiu');
+      const buf = await f.slice(pos, pos + LEITURA).arrayBuffer();
+      for (let i = 0; i < buf.byteLength; i += max) {
+        await esperarCanal(dc);
+        if (it.cancelado || conn !== c) break;
+        dc.send(new Uint8Array(buf, i, Math.min(max, buf.byteLength - i)));
+        progresso(it, Math.max(0, pos + i - dc.bufferedAmount));
+      }
+      pos += buf.byteLength;
+    }
+    if (it.cancelado) { controle({ t: 'cancel', id: it.id }); throw new Error('cancelado'); }
+    const confirmou = new Promise((ok, erro) => acks.set(it.id, { ok, erro }));
+    controle({ t: 'fim', id: it.id });
+    it.txt.textContent = 'finalizando…';
+    await confirmou;
+    concluido(it);
+  }
+
+  /* ---------- lista de transferências ---------- */
+  function criarItem(sentido, nome, tamanho) {
+    const vazio = $('lista').querySelector('.vazio'); if (vazio) vazio.remove();
+    const barra = el('i');
+    const txt = el('div', { class: 'meta', textContent: (sentido === 'envio' ? 'na fila · ' : 'recebendo · ') + fmtBytes(tamanho) });
+    const acoes = el('div', { class: 'acoes' });
+    const it = { sentido, nome, tamanho, barra, txt, acoes, ultimo: 0 };
+    it.btnCancelar = el('button', { type: 'button', class: 'mini perigo', textContent: '✕', title: 'Cancelar', onclick: () => it.cancelar && it.cancelar() });
+    acoes.append(it.btnCancelar);
+    it.el = el('div', { class: 'item' },
+      el('div', { class: 'seta ' + sentido, textContent: sentido === 'envio' ? '↑' : '↓', title: sentido === 'envio' ? 'Enviando' : 'Recebendo' }),
+      el('div', { class: 'info' }, el('div', { class: 'nome', textContent: nome, title: nome }), txt, el('div', { class: 'barra' }, barra)),
+      acoes);
+    $('lista').prepend(it.el);
+    $('limparLista').hidden = false;
+    return it;
+  }
+
+  function progresso(it, feito) {
+    const p = it.tamanho ? Math.min(1, feito / it.tamanho) : 1;
+    it.barra.style.width = (p * 100).toFixed(1) + '%';
+    const agora = performance.now();
+    if (agora - it.ultimo < 250) return;
+    it.ultimo = agora;
+    const vel = feito / Math.max((agora - it.inicio) / 1000, 0.001);
+    it.txt.textContent = Math.round(p * 100) + '% · ' + fmtBytes(vel) + '/s · falta ' + fmtDur((it.tamanho - feito) / vel);
+  }
+
+  function concluido(it, blob, nome) {
+    it.feito = true;
+    const s = Math.max((performance.now() - it.inicio) / 1000, 0.001);
+    it.el.classList.add('feito');
+    it.barra.style.width = '100%';
+    it.txt.textContent = '✓ ' + fmtBytes(it.tamanho) + ' em ' + fmtDur(s) + ' · ' + fmtBytes(it.tamanho / s) + '/s';
+    it.btnCancelar.remove();
+    if (blob) {
+      it.urlBlob = URL.createObjectURL(blob);
+      const salvar = () => { const a = el('a', { href: it.urlBlob, download: nome }); document.body.append(a); a.click(); a.remove(); };
+      it.acoes.append(el('button', { type: 'button', class: 'mini principal', textContent: 'Salvar', onclick: salvar }));
+      salvar();
+    }
+    if (it.id) itensEnvio.delete(it.id);
+  }
+
+  function falhou(it, motivo) {
+    if (!it || it.feito || it.falhou) return;
+    it.falhou = true;
+    it.el.classList.add('falhou');
+    it.txt.textContent = '✕ ' + motivo;
+    it.btnCancelar.remove();
+    if (it.id) itensEnvio.delete(it.id);
+  }
+
+  $('limparLista').addEventListener('click', () => {
+    document.querySelectorAll('#lista .item.feito, #lista .item.falhou').forEach(n => n.remove());
+    if (!$('lista').children.length) { $('lista').append(el('p', { class: 'vazio', textContent: 'Nada por aqui ainda.' })); $('limparLista').hidden = true; }
+  });
+
+  /* ---------- texto rápido ---------- */
+  function copiar(t) {
+    if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(t).then(() => avisar('Copiado'), () => avisar('Não foi possível copiar')); return; }
+    const ta = el('textarea', { value: t }); ta.style.cssText = 'position:fixed;opacity:0';
+    document.body.append(ta); ta.select();
+    try { document.execCommand('copy'); avisar('Copiado'); } catch (_) { avisar('Selecione e copie manualmente'); }
+    ta.remove();
+  }
+  function adicionarTexto(t, meu) {
+    const link = /^https?:\/\/\S+$/i.test(t.trim());
+    $('textos').prepend(el('div', { class: 'item' },
+      el('div', { class: 'seta ' + (meu ? 'envio' : 'recebe'), textContent: meu ? '↑' : '↓' }),
+      el('div', { class: 'info' }, el('div', { class: 'txt', textContent: t }), el('div', { class: 'meta', textContent: (meu ? 'enviado' : 'recebido') + ' às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) })),
+      el('div', { class: 'acoes' },
+        link ? el('a', { class: 'mini', href: t.trim(), target: '_blank', rel: 'noopener', textContent: 'Abrir', style: 'color:#b9a6ff;font-size:12px;align-self:center;padding:0 6px' }) : null,
+        el('button', { type: 'button', class: 'mini', textContent: 'Copiar', onclick: () => copiar(t) }))));
+  }
+  $('enviarTexto').addEventListener('click', () => {
+    const t = $('texto').value;
+    if (!t.trim()) return;
+    if (controle({ t: 'texto', texto: t })) { adicionarTexto(t, true); $('texto').value = ''; }
+    else avisar('Sem conexão.');
+  });
+
+  /* ---------- tela ligada durante transferências ---------- */
+  async function atualizarTrava() {
+    const ativo = enviando || !!atual;
+    try {
+      if (ativo && !travaTela && 'wakeLock' in navigator && document.visibilityState === 'visible') {
+        travaTela = await navigator.wakeLock.request('screen');
+        travaTela.addEventListener('release', () => { travaTela = null; });
+      } else if (!ativo && travaTela) { await travaTela.release(); travaTela = null; }
+    } catch (_) { /* sem suporte: segue normal */ }
+  }
+  document.addEventListener('visibilitychange', atualizarTrava);
+
+  /* ---------- eventos da página ---------- */
+  $('formConectar').addEventListener('submit', e => { e.preventDefault(); conectar($('codigoOutro').value); });
+  $('codigoOutro').addEventListener('input', e => { e.target.value = limparCodigo(e.target.value); });
+  $('desconectar').addEventListener('click', () => { if (conn) { const c = conn; conn = null; try { c.close(); } catch (_) {} marcarConectado(false); encerrarTransferencias('desconectado'); } });
+  $('arquivos').addEventListener('change', e => { adicionar(Array.from(e.target.files)); e.target.value = ''; });
+
+  let arrastando = 0;
+  addEventListener('dragenter', e => { e.preventDefault(); arrastando++; if (conn) $('drop').classList.add('over'); });
+  addEventListener('dragleave', () => { if (--arrastando <= 0) { arrastando = 0; $('drop').classList.remove('over'); } });
+  addEventListener('dragover', e => e.preventDefault());
+  addEventListener('drop', e => {
+    e.preventDefault(); arrastando = 0; $('drop').classList.remove('over');
+    const files = Array.from((e.dataTransfer && e.dataTransfer.files) || []);
+    if (files.length) adicionar(files);
+  });
+  addEventListener('beforeunload', e => { if (enviando || atual) { e.preventDefault(); e.returnValue = ''; } });
+  addEventListener('pagehide', () => { try { peer && peer.destroy(); } catch (_) {} });
+
+  if (!('RTCPeerConnection' in window)) estado('Este navegador não aceita a ligação direta. Use Chrome, Edge, Firefox ou Safari atualizados.', 'erro');
+  else iniciarPeer();
+})();
+</script>
+<script src="../../assets/nav-sync.js?v=1-3" defer></script></body>
+</html>
