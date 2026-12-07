@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<title>Transferência Rápida</title>
+<style>
+:root{--bg:#0f1115;--card:#171a21;--line:#262b36;--txt:#e7e9ee;--mut:#8b93a7;--acc:#4f8cff;--ok:#2ecc71;--err:#ff5c5c}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(15,17,21,.94);backdrop-filter:blur(8px);z-index:5}
+header h1{font-size:17px;margin:0}
+#status{display:flex;align-items:center;gap:7px;color:var(--mut);font-size:13px}
+#status i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+#status.off i{background:var(--err)}
+main{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:1fr;align-items:start}
+@media(min-width:900px){main{grid-template-columns:1.5fr 1fr}}
+.col{display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:0 0 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.card h2 small{text-transform:none;letter-spacing:0;font-weight:400}
+.acoes{display:flex;gap:6px}
+#drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px dashed var(--line);border-radius:12px;padding:30px 12px;text-align:center;cursor:pointer;transition:.15s}
+#drop:hover,#drop.over{border-color:var(--acc);background:rgba(79,140,255,.07)}
+#drop b{font-size:18px}
+#drop span{color:var(--mut);font-size:13px}
+#drop input{display:none}
+.btn{appearance:none;border:1px solid var(--line);background:#1f2430;color:var(--txt);padding:8px 12px;border-radius:9px;font:inherit;font-size:13px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;min-height:36px}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.del{color:var(--err);min-width:36px}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.ico{font-size:22px;width:28px;text-align:center;flex:none}
+.info{flex:1;min-width:0}
+.nome{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta{color:var(--mut);font-size:12px}
+.bar{height:6px;background:#0b0d11;border-radius:99px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.done .bar i{background:var(--ok)} .fail .bar i{background:var(--err)}
+.done .meta{color:var(--ok)} .fail .meta{color:var(--err)}
+#fila:empty{display:none}
+#fila{margin-top:12px}
+.vazio{color:var(--mut);font-size:14px;margin:4px 0}
+textarea{width:100%;min-height:80px;resize:vertical;background:#0b0d11;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+textarea:focus,select:focus{outline:none;border-color:var(--acc)}
+.txt{white-space:pre-wrap;word-break:break-word;max-height:120px;overflow:auto;font-size:14px}
+select{width:100%;background:#0b0d11;color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:8px;font:inherit;font-size:13px}
+#qr{display:flex;justify-content:center;margin:12px 0 8px;min-height:60px;color:var(--mut);font-size:13px;text-align:center}
+#qr svg{border-radius:10px}
+#qrUrl{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--mut);word-break:break-all;text-align:center;user-select:all}
+.dica{color:var(--mut);font-size:13px;margin:10px 0 0}
+.dica b{color:var(--txt)}
+details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-size:14px}
+details ol{padding-left:18px;margin:8px 0;color:var(--mut);font-size:13px}
+details li{margin:4px 0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120px);background:#222838;border:1px solid var(--line);padding:10px 16px;border-radius:10px;font-size:14px;transition:.25s;z-index:20;max-width:90vw;text-align:center}
+#toast.on{transform:translateX(-50%) translateY(0)}
+.mobile .so-pc{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>⚡ Transferência Rápida</h1>
+  <div id="status"><i></i><span id="host">conectando…</span></div>
+</header>
+
+<main>
+  <div class="col">
+    <section class="card">
+      <h2>Enviar para o PC</h2>
+      <label id="drop">
+        <input type="file" id="arquivos" multiple>
+        <b>Toque para escolher arquivos</b>
+        <span class="so-pc">ou arraste e solte aqui</span>
+      </label>
+      <div id="fila"></div>
+    </section>
+
+    <section class="card">
+      <h2>Arquivos no PC <small id="qtd"></small>
+        <span class="acoes">
+          <button class="btn so-pc" id="abrirPasta">📂 Abrir pasta</button>
+          <button class="btn" id="limparFila" hidden>Limpar concluídos</button>
+        </span>
+      </h2>
+      <div id="lista"><p class="vazio">Carregando…</p></div>
+    </section>
+  </div>
+
+  <div class="col">
+    <section class="card so-pc" id="conectar">
+      <h2>Conectar o celular</h2>
+      <select id="rede"></select>
+      <div id="qr">gerando QR…</div>
+      <div id="qrUrl"></div>
+      <p class="dica" id="dicaRede">Celular e PC na <b>mesma rede Wi-Fi</b>. Aponte a câmera do celular para o QR.</p>
+      <details>
+        <summary>🔌 Usar pelo cabo USB (mais estável)</summary>
+        <ol>
+          <li><b>Ancoragem USB</b> (mais fácil): ligue o cabo e ative <i>Configurações → Rede → Ancoragem USB</i> no celular. Clique em ↻ abaixo e escolha a rede nova que aparecer (geralmente "Ethernet").</li>
+          <li><b>ADB</b> (Android, sem usar dados): ative a <i>Depuração USB</i> nas opções de desenvolvedor, ligue o cabo e clique em "Ativar cabo (ADB)". Depois escolha "USB (ADB)" na lista e leia o QR.</li>
+        </ol>
+        <div class="acoes">
+          <button class="btn" id="recarregarRedes">↻ Atualizar redes</button>
+          <button class="btn pri" id="ativarUsb">Ativar cabo (ADB)</button>
+        </div>
+      </details>
+    </section>
+
+    <section class="card">
+      <h2>Texto rápido <small>links, senhas de Wi-Fi, recados</small></h2>
+      <textarea id="texto" placeholder="Cole um texto ou link aqui…"></textarea>
+      <div class="acoes" style="margin-top:8px;justify-content:space-between">
+        <button class="btn pri" id="enviarTexto">Enviar texto</button>
+        <button class="btn" id="limparTextos">Limpar</button>
+      </div>
+      <div id="textos" style="margin-top:8px"></div>
+    </section>
+  </div>
+</main>
+<div id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const EH_CELULAR = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+if (EH_CELULAR) document.body.classList.add('mobile');
+
+function h(tag, props = {}, ...filhos) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k in e) e[k] = v; else e.setAttribute(k, v);
+  }
+  for (const f of filhos) if (f != null) e.append(f);
+  return e;
+}
+function fmtBytes(b) {
+  const u = ['B','KB','MB','GB','TB']; let i = 0;
+  while (b >= 1024 && i < u.length - 1) { b /= 1024; i++; }
+  return (i ? b.toFixed(b < 10 ? 2 : 1) : Math.round(b)) + ' ' + u[i];
+}
+function fmtDur(s) {
+  if (!isFinite(s)) return '…';
+  if (s < 1) return '<1s';
+  if (s < 60) return Math.round(s) + 's';
+  return Math.floor(s / 60) + 'min ' + Math.round(s % 60) + 's';
+}
+function fmtData(ms) {
+  const d = (Date.now() - ms) / 1000;
+  if (d < 60) return 'agora';
+  if (d < 3600) return `há ${Math.floor(d / 60)} min`;
+  if (d < 86400) return `há ${Math.floor(d / 3600)} h`;
+  return new Date(ms).toLocaleDateString('pt-BR');
+}
+function icone(nome) {
+  const ext = (nome.split('.').pop() || '').toLowerCase();
+  if (/^(jpe?g|png|gif|webp|heic|bmp|svg)$/.test(ext)) return '🖼️';
+  if (/^(mp4|mov|mkv|avi|webm|3gp)$/.test(ext)) return '🎬';
+  if (/^(mp3|wav|ogg|m4a|flac|opus|aac)$/.test(ext)) return '🎵';
+  if (/^(zip|rar|7z|tar|gz)$/.test(ext)) return '📦';
+  if (ext === 'apk') return '📱';
+  if (/^(pdf|docx?|xlsx?|pptx?|txt|csv)$/.test(ext)) return '📄';
+  return '📁';
+}
+let toastT;
+function toast(msg, ms = 3500) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms);
+}
+async function api(caminho, opts = {}) {
+  const r = await fetch(caminho, { credentials: 'same-origin', ...opts });
+  const dados = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(dados.erro || 'Erro ' + r.status);
+  return dados;
+}
+function online(sim) { $('#status').classList.toggle('off', !sim); if (!sim) $('#host').textContent = 'PC desconectado'; }
+
+/* ---------- envio ---------- */
+const fila = []; let ativos = 0; const PARALELO = 3;
+
+function adicionar(files) {
+  for (const file of files) {
+    const bar = h('i'), txt = h('div', { class: 'meta', textContent: 'na fila · ' + fmtBytes(file.size) });
+    const it = { file, bar, txt };
+    it.cancel = h('button', { class: 'btn del', textContent: '✕', title: 'Cancelar', onclick: () => {
+      if (it.xhr) it.xhr.abort();
+      else { const i = fila.indexOf(it); if (i >= 0) fila.splice(i, 1); falhou(it, 'cancelado'); }
+    }});
+    it.el = h('div', { class: 'row' },
+      h('div', { class: 'ico', textContent: icone(file.name) }),
+      h('div', { class: 'info' }, h('div', { class: 'nome', textContent: file.name, title: file.name }), txt, h('div', { class: 'bar' }, bar)),
+      it.cancel);
+    $('#fila').prepend(it.el);
+    fila.push(it);
+  }
+  $('#limparFila').hidden = false;
+  processar();
+}
+function processar() {
+  while (ativos < PARALELO && fila.length) {
+    const it = fila.shift(); ativos++;
+    subir(it).finally(() => { ativos--; processar(); carregarArquivos(); });
+  }
+}
+function falhou(it, msg) { it.el.classList.add('fail'); it.txt.textContent = '✕ ' + msg; it.cancel.remove(); }
+function subir(it) {
+  return new Promise(fim => {
+    const x = new XMLHttpRequest(); it.xhr = x;
+    const t0 = performance.now(); let ult = 0;
+    x.open('PUT', '/api/upload?name=' + encodeURIComponent(it.file.name));
+    x.setRequestHeader('Content-Type', 'application/octet-stream');
+    x.upload.onprogress = e => {
+      if (!e.lengthComputable) return;
+      const p = e.loaded / e.total; it.bar.style.width = (p * 100).toFixed(1) + '%';
+      const agora = performance.now(); if (agora - ult < 250 && p < 1) return; ult = agora;
+      const vel = e.loaded / Math.max((agora - t0) / 1000, 0.001);
+      it.txt.textContent = `${Math.round(p * 100)}% · ${fmtBytes(vel)}/s · falta ${fmtDur((e.total - e.loaded) / vel)}`;
+    };
+    x.onload = () => {
+      if (x.status === 200) {
+        const s = Math.max((performance.now() - t0) / 1000, 0.001);
+        it.el.classList.add('done'); it.bar.style.width = '100%';
+        it.txt.textContent = `✓ ${fmtBytes(it.file.size)} em ${fmtDur(s)} · ${fmtBytes(it.file.size / s)}/s`;
+        it.cancel.remove();
+      } else falhou(it, 'erro ' + x.status);
+      fim();
+    };
+    x.onerror = () => { falhou(it, 'conexão caiu'); fim(); };
+    x.onabort = () => { falhou(it, 'cancelado'); fim(); };
+    it.txt.textContent = 'enviando…';
+    x.send(it.file);
+  });
+}
+$('#arquivos').addEventListener('change', e => { adicionar([...e.target.files]); e.target.value = ''; });
+$('#limparFila').onclick = () => {
+  document.querySelectorAll('#fila .done, #fila .fail').forEach(e => e.remove());
+  if (!$('#fila').children.length) $('#limparFila').hidden = true;
+};
+let arrastando = 0;
+addEventListener('dragenter', e => { e.preventDefault(); arrastando++; $('#drop').classList.add('over'); });
+addEventListener('dragleave', () => { if (--arrastando <= 0) { arrastando = 0; $('#drop').classList.remove('over'); } });
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', e => {
+  e.preventDefault(); arrastando = 0; $('#drop').classList.remove('over');
+  const files = [...(e.dataTransfer?.files || [])].filter(f => f.size > 0 || f.type);
+  if (files.length) adicionar(files);
+});
+addEventListener('beforeunload', e => { if (ativos || fila.length) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ---------- lista de arquivos ---------- */
+let assinatura = '';
+async function carregarArquivos(forcar) {
+  try {
+    const arr = await api('/api/files'); online(true);
+    const sig = JSON.stringify(arr);
+    if (!forcar && sig === assinatura) return;
+    assinatura = sig; renderLista(arr);
+  } catch { online(false); }
+}
+function renderLista(arr) {
+  const box = $('#lista'); box.replaceChildren();
+  $('#qtd').textContent = arr.length ? `${arr.length} · ${fmtBytes(arr.reduce((s, f) => s + f.tamanho, 0))}` : '';
+  if (!arr.length) {
+    box.append(h('p', { class: 'vazio', textContent: 'Nada aqui ainda. Envie algo, ou no PC coloque arquivos na pasta "compartilhado" para baixar no celular.' }));
+    return;
+  }
+  for (const f of arr) {
+    box.append(h('div', { class: 'row' },
+      h('div', { class: 'ico', textContent: icone(f.nome) }),
+      h('div', { class: 'info' },
+        h('div', { class: 'nome', textContent: f.nome, title: f.nome }),
+        h('div', { class: 'meta', textContent: `${fmtBytes(f.tamanho)} · ${fmtData(f.data)}` })),
+      h('a', { class: 'btn pri', href: '/d/' + encodeURIComponent(f.nome), download: f.nome, textContent: 'Baixar' }),
+      h('button', { class: 'btn del', textContent: '🗑', title: 'Apagar do PC', onclick: () => apagar(f.nome) })));
+  }
+}
+async function apagar(nome) {
+  if (!confirm(`Apagar "${nome}" do PC?`)) return;
+  try { await api('/api/files/' + encodeURIComponent(nome), { method: 'DELETE' }); carregarArquivos(true); }
+  catch (e) { toast(e.message); }
+}
+$('#abrirPasta').onclick = () => api('/api/abrir-pasta', { method: 'POST' }).catch(e => toast(e.message));
+
+/* ---------- texto rápido ---------- */
+let sigTextos = '';
+function copiar(t) {
+  if (navigator.clipboard && isSecureContext) return navigator.clipboard.writeText(t).then(() => toast('Copiado!'));
+  const ta = h('textarea', { value: t }); ta.style.cssText = 'position:fixed;opacity:0';
+  document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('Copiado!');
+}
+async function carregarTextos(forcar) {
+  try {
+    const arr = await api('/api/text'); const sig = JSON.stringify(arr);
+    if (!forcar && sig === sigTextos) return; sigTextos = sig;
+    const box = $('#textos'); box.replaceChildren();
+    for (const t of arr) {
+      const link = /^https?:\/\/\S+$/i.test(t.texto.trim());
+      box.append(h('div', { class: 'row' },
+        h('div', { class: 'info' }, h('div', { class: 'txt', textContent: t.texto }), h('div', { class: 'meta', textContent: fmtData(t.data) })),
+        link ? h('a', { class: 'btn', href: t.texto.trim(), target: '_blank', rel: 'noopener', textContent: 'Abrir' }) : null,
+        h('button', { class: 'btn', textContent: 'Copiar', onclick: () => copiar(t.texto) })));
+    }
+  } catch {}
+}
+$('#enviarTexto').onclick = async () => {
+  const t = $('#texto').value; if (!t.trim()) return;
+  try { await api('/api/text', { method: 'POST', body: t, headers: { 'Content-Type': 'text/plain; charset=utf-8' } }); $('#texto').value = ''; carregarTextos(true); }
+  catch (e) { toast(e.message); }
+};
+$('#limparTextos').onclick = () => api('/api/text', { method: 'DELETE' }).then(() => carregarTextos(true));
+
+/* ---------- conectar (QR) ---------- */
+let libQR;
+function carregarLibQR() {
+  return libQR ||= new Promise((ok, erro) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
+    s.onload = () => ok(window.qrcode); s.onerror = erro; document.head.append(s);
+  });
+}
+async function desenharQR(url) {
+  $('#qrUrl').textContent = url;
+  try {
+    const qrcode = await carregarLibQR();
+    const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
+    $('#qr').innerHTML = qr.createSvgTag(6, 3);
+  } catch { $('#qr').textContent = 'Sem internet para gerar o QR — digite o endereço abaixo no navegador do celular.'; }
+}
+async function carregarInfo() {
+  try {
+    const i = await api('/api/info'); online(true);
+    $('#host').textContent = i.host;
+    if (EH_CELULAR) return;
+    const sel = $('#rede'), anterior = sel.value; sel.replaceChildren();
+    for (const r of i.redes) sel.append(h('option', { value: r.url, textContent: `${r.nome} — ${r.ip}` }));
+    sel.append(h('option', { value: i.usb, textContent: 'USB (ADB) — localhost' }));
+    if ([...sel.options].some(o => o.value === anterior)) sel.value = anterior;
+    if (!i.redes.length) $('#dicaRede').textContent = 'Nenhuma rede encontrada. Conecte o PC ao Wi-Fi/cabo ou use a Ancoragem USB.';
+    desenharQR(sel.value);
+  } catch { online(false); }
+}
+$('#rede').onchange = e => {
+  desenharQR(e.target.value);
+  $('#dicaRede').innerHTML = e.target.value.includes('localhost')
+    ? 'Modo <b>cabo ADB</b>: clique em "Ativar cabo (ADB)" antes de ler o QR.'
+    : 'Celular e PC na <b>mesma rede</b>. Aponte a câmera do celular para o QR.';
+};
+$('#recarregarRedes').onclick = () => { carregarInfo(); toast('Redes atualizadas'); };
+$('#ativarUsb').onclick = async () => {
+  toast('Procurando celular no cabo…');
+  try { const r = await api('/api/usb', { method: 'POST' }); toast(r.msg, 6000);
+    if (r.ok) { const sel = $('#rede'); sel.value = [...sel.options].find(o => o.value.includes('localhost')).value; sel.onchange({ target: sel }); }
+  } catch (e) { toast(e.message); }
+};
+
+/* ---------- loop ---------- */
+carregarInfo(); carregarArquivos(true); carregarTextos(true);
+setInterval(() => { if (document.visibilityState === 'visible') { carregarArquivos(); carregarTextos(); } }, 3000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { carregarArquivos(); carregarTextos(); } });
+</script>
+</body>
+</html>
