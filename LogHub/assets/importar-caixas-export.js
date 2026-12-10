@@ -142,5 +142,7 @@
   for (const id of ['entrada','filial','expedicao','pedido','udc']) {
     document.getElementById(id)?.addEventListener('input', () => {informacao.dataset.state='';atualizarResumo();});
   }
+  // Adição manual, edição na prévia e campos fixos extras avisam por este evento.
+  document.addEventListener('importarcaixas:atualizado', () => {informacao.dataset.state='';atualizarResumo();});
   atualizarResumo();
 })();
