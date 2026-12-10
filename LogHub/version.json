@@ -1,5 +1,5 @@
 {
-  "version": "1.11.0",
-  "build": "20261207-loghub-transferencia-v1-11",
-  "description": "Nova ferramenta Transferencia Rapida (arquivos e textos entre celular e PC via WebRTC); quatro ferramentas no painel"
+  "version": "1.12.0",
+  "build": "20261209-loghub-importar-edicao-v1-12",
+  "description": "Importar Caixas: adicionar caixa manualmente, editar/duplicar/remover na previa, campos fixos extras e desfazer"
 }

@@ -78,7 +78,7 @@
 
   // Importar Caixas.
   add('importar','imp-como','Como preparar uma importação de caixas?', 'como funciona importacao caixas passo passo iniciar gerar csv dissolve usar',
-    '1. Informe a Filial (obrigatória) e, se necessário, Expedição, Pedido e UdC.\n2. Clique em “Selecionar arquivo” ou arraste uma planilha; também pode colar as linhas no campo.\n3. Confira as caixas e as mensagens de validação na pré-visualização.\n4. Baixe o CSV ou ZIP, de acordo com a quantidade.\n5. Faça a importação no sistema de destino, na ordem das sequências.', {target:'#arquivoArea',related:['imp-arquivo','imp-filial','imp-lotes']});
+    '1. Informe a Filial (obrigatória) e, se necessário, Expedição, Pedido e UdC.\n2. Clique em “Selecionar arquivo” ou arraste uma planilha; também pode colar as linhas no campo ou adicionar caixas manualmente.\n3. Confira as caixas e as mensagens de validação na pré-visualização; clique numa célula para corrigir.\n4. Baixe o CSV ou ZIP, de acordo com a quantidade.\n5. Faça a importação no sistema de destino, na ordem das sequências.', {target:'#arquivoArea',related:['imp-arquivo','imp-filial','imp-lotes']});
   add('importar','imp-arquivo','Como importar um Excel automaticamente?', 'selecionar arquivo abrir excel upload xls xlsx xlsm csv tsv txt arrastar planilha carregar detectar colunas',
     'Use “Selecionar arquivo” ou arraste um .xls, .xlsx, .xlsm, .csv, .tsv ou .txt para a área de importação. O LogHub procura uma aba com o cabeçalho esperado e preenche o campo de dados automaticamente. Confira a tabela de pré-visualização; se a planilha tiver nomes de coluna diferentes, pode ser necessário ajustá-la na origem.', {target:'#abrirArquivo',related:['imp-colunas','imp-erros']});
   add('importar','imp-colar','Posso copiar e colar em vez de enviar um arquivo?', 'colar planilha ctrl v texto campo manual whatsapp teams copiar',
@@ -108,14 +108,24 @@
   add('importar','imp-copiar','Posso copiar o CSV em vez de baixar?', 'copiar csv clipboard transferir resultado texto',
     'Sim. Depois que os dados estiverem válidos, o botão “Copiar CSV” disponibiliza o conteúdo para a área de transferência. Para grandes volumes, prefira “Baixar CSV/ZIP”, que cria as partes numeradas; “Copiar CSV” não separa o conteúdo em arquivos.', {target:'#copiar'});
   add('importar','imp-limpar','Como limpar uma importação?', 'limpar apagar reiniciar zerar arquivo trocar importacao',
-    'Clique em “Limpar” para remover as linhas do campo de entrada e reiniciar a pré-visualização. O valor da Filial permanece para facilitar o próximo lote. Se precisar importar outro arquivo, selecione-o novamente.', {target:'#limpar'});
+    'Clique em “Limpar” para remover as linhas do campo de entrada e reiniciar a pré-visualização (dá para voltar com “↶ Desfazer”). O valor da Filial permanece para facilitar o próximo lote. Se precisar importar outro arquivo, selecione-o novamente.', {target:'#limpar'});
+  add('importar','imp-manual','Como adicionar uma caixa sem planilha?', 'manual digitar adicionar caixa uma unica avulsa sem planilha formulario inserir linha nova incluir',
+    'Abra “＋ Adicionar caixa manualmente” no passo 2, preencha Produto, Lote, RG Pallet, RG Caixa e os pesos e aperte Enter (ou “Adicionar caixa”). Produto, Lote e RG Pallet continuam preenchidos para a próxima caixa; só RG Caixa e pesos são limpos. A caixa entra no fim da lista junto com as coladas ou importadas.', {target:'#manual',related:['imp-editar','imp-fixos-extras']});
+  add('importar','imp-editar','Como corrigir um valor na pré-visualização?', 'editar corrigir alterar celula valor errado tabela previa ajustar mudar consertar digitar',
+    'Clique na célula de Produto, Lote, Nr Pallet, RG Caixa, Peso Líquido ou Peso Bruto. Digite o valor certo e aperte Enter para salvar, Esc para cancelar ou Tab para ir à próxima célula. Filial, Expedição, Pedido e UdC são corrigidos em “Dados fixos”.', {target:'#prev',related:['imp-desfazer','imp-linhas']});
+  add('importar','imp-linhas','Como remover ou duplicar uma caixa?', 'remover apagar excluir linha caixa duplicar repetir copiar linha igual',
+    'Na coluna Ações da pré-visualização, ✕ remove a caixa e ⧉ cria uma cópia logo abaixo, com o RG Caixa em branco e já aberto para digitar. Assim não fica RG repetido por engano.', {target:'#prev',related:['imp-desfazer','imp-editar']});
+  add('importar','imp-fixos-extras','Como usar um mesmo produto, lote ou pallet em todas as caixas?', 'campo fixo extra mesmo produto lote pallet peso todas linhas igual adicionar campo fixo preencher vazio',
+    'Em “Dados fixos”, use “＋ Adicionar campo fixo” e escolha Produto, Lote, Nr Pallet, Peso Líquido ou Peso Bruto. O valor só preenche as linhas que vieram sem esse dado; quem já tem valor continua igual. Na pré-visualização, esses valores aparecem em itálico roxo. O ✕ ao lado remove o campo fixo.', {target:'#novoFixo',related:['imp-filial','imp-manual']});
+  add('importar','imp-desfazer','Removi ou editei errado. Como desfazer?', 'desfazer voltar undo errei apaguei sem querer recuperar linha removida ctrl z',
+    'Use “↶ Desfazer” ao lado de “Limpar”. Ele volta a última adição, edição, duplicação, remoção ou limpeza, várias vezes seguidas. Se você digitar direto no campo de texto, o histórico recomeça a partir daí.', {target:'#desfazer'});
   add('importar','imp-dissolve','Esse recurso ajuda no dissolve?', 'dissolve dissolver desova recebimento separação varias importações operacional',
     'O Importar Caixas pode agilizar rotinas com muitas caixas, como uma operação de dissolve: ele lê a planilha, valida as linhas e divide o download em arquivos CSV numerados para importar em sequência. A execução no sistema da empresa continua manual e deve seguir os procedimentos internos.', {target:'#arquivoArea',related:['imp-sequencia','imp-lotes']});
 
   const presets = {
     cargo:['cargo-como','cargo-formato','cargo-copiar','cargo-status'],
     sep:['sep-como','sep-formatar','sep-repetidos','sep-zeros'],
-    importar:['imp-como','imp-arquivo','imp-lotes','imp-excel']
+    importar:['imp-como','imp-manual','imp-editar','imp-fixos-extras']
   };
   const byId = Object.fromEntries(faq.map(item => [item.id,item]));
   const stop = new Set('a o as os de do da dos das e em no na nos nas um uma uns umas pra para por com que como qual quais quando onde eu voce vc isso isto tem eh ai me meu minha seu sua ele ela aqui fala queria preciso quero consigo posso pode poderia fazer estou ser sao foi fica ficar esta estao oq qq nao'.split(' '));

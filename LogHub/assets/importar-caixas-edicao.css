@@ -1,0 +1,31 @@
+/* LogHub — Importar Caixas: campos fixos extras, adição manual e edição na pré-visualização. */
+body[data-loghub-style="importar"] .fixos-extras{margin-top:16px}
+body[data-loghub-style="importar"] .fixos-extras:empty{display:none}
+body[data-loghub-style="importar"] .fixo-extra{color:#c9b8ff}
+body[data-loghub-style="importar"] .fixo-linha{display:flex;gap:8px;align-items:center}
+body[data-loghub-style="importar"] .fixo-linha input{border-color:#5a4f8f;background:#141633}
+body[data-loghub-style="importar"] .fixos-add{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:16px 0 6px}
+body[data-loghub-style="importar"] .fixos-add .hint{flex:1;min-width:220px;margin:0}
+body[data-loghub-style="importar"] select{font:inherit;font-size:13px;font-weight:600;min-height:39px;padding:8px 12px;border-radius:9px;border:1px dashed #5b77a0;background:#13253d;color:#d9eafb;cursor:pointer}
+body[data-loghub-style="importar"] select:disabled{opacity:.45;cursor:not-allowed}
+
+body[data-loghub-style="importar"] details.manual{margin:16px 0 4px;border:1px solid #33506f;border-radius:12px;background:#0f1d31}
+body[data-loghub-style="importar"] details.manual summary{cursor:pointer;padding:13px 16px;font-weight:700;font-size:14px;color:#dcecff;list-style:none}
+body[data-loghub-style="importar"] details.manual summary::-webkit-details-marker{display:none}
+body[data-loghub-style="importar"] details.manual[open] summary{border-bottom:1px solid #2b4461}
+body[data-loghub-style="importar"] .manual-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;padding:16px}
+body[data-loghub-style="importar"] .manual-acoes{grid-column:1/-1;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+body[data-loghub-style="importar"] .manual-acoes .hint{margin:0}
+
+body[data-loghub-style="importar"] .prev-dica{margin:-6px 0 12px}
+body[data-loghub-style="importar"] table td.ed{cursor:text}
+body[data-loghub-style="importar"] table td.ed:hover{box-shadow:inset 0 0 0 1px #5b86b3}
+body[data-loghub-style="importar"] table td.ed:focus{outline:none;box-shadow:inset 0 0 0 2px #4aa3e0}
+body[data-loghub-style="importar"] table td.fixo{color:#cbbcff;font-style:italic}
+body[data-loghub-style="importar"] table td:has(> input.cel-edit){padding:4px 6px}
+body[data-loghub-style="importar"] input.cel-edit{min-height:32px;width:100%;min-width:120px;padding:5px 8px;border-radius:6px;font:12px Consolas,monospace;border:1px solid #4aa3e0;background:#07111f}
+body[data-loghub-style="importar"] .acoes-col{position:sticky;right:0;text-align:center;box-shadow:-6px 0 8px -6px #0008}
+body[data-loghub-style="importar"] .acoes-btns{display:flex;gap:6px;justify-content:center}
+body[data-loghub-style="importar"] button.mini{min-height:28px;padding:3px 9px;font-size:13px;line-height:1;border-radius:7px}
+body[data-loghub-style="importar"] button.perigo{color:#ffb2bb}
+body[data-loghub-style="importar"] button.perigo:hover{border-color:#ff8f9d}

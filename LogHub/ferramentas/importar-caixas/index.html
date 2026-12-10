@@ -36,27 +36,27 @@
   ul.msgs{margin:8px 0 0;padding-left:18px;color:var(--err)}
   ul.msgs li.w{color:var(--warn)}
 </style>
-<meta name="logihub-build" content="20261207-loghub-transferencia-v1-11"><link rel="stylesheet" href="../../assets/tools.css"><link rel="stylesheet" href="../../assets/importar-caixas-ui.css?v=1-4"><link rel="stylesheet" href="../../assets/help.css?v=1-6">  <link rel="stylesheet" href="../../assets/scrollbars.css?v=1-7">
+<meta name="logihub-build" content="20261209-loghub-importar-edicao-v1-12"><link rel="stylesheet" href="../../assets/tools.css"><link rel="stylesheet" href="../../assets/importar-caixas-ui.css?v=1-4"><link rel="stylesheet" href="../../assets/importar-caixas-edicao.css?v=1-0"><link rel="stylesheet" href="../../assets/help.css?v=1-6">  <link rel="stylesheet" href="../../assets/scrollbars.css?v=1-7">
 </head>
 <body data-logihub-page="tool" data-loghub-style="importar"><nav id="loghub-nav" aria-label="Navegação do LogHub">
   <div class="hub-nav-inner">
     <div class="hub-identity">
-      <a class="hub-brand" href="../../index.html?_lh=20261207-loghub-transferencia-v1-11" aria-label="LogHub - página inicial"><span class="hub-mark" aria-hidden="true">◇</span><span>Log<strong>Hub</strong></span></a>
+      <a class="hub-brand" href="../../index.html?_lh=20261209-loghub-importar-edicao-v1-12" aria-label="LogHub - página inicial"><span class="hub-mark" aria-hidden="true">◇</span><span>Log<strong>Hub</strong></span></a>
       <span class="hub-divider" aria-hidden="true"></span>
-      <a class="hub-home" href="../../index.html?_lh=20261207-loghub-transferencia-v1-11"><span class="hub-arrow" aria-hidden="true">←</span> Voltar ao painel</a>
+      <a class="hub-home" href="../../index.html?_lh=20261209-loghub-importar-edicao-v1-12"><span class="hub-arrow" aria-hidden="true">←</span> Voltar ao painel</a>
     </div>
     <div class="hub-links" aria-label="Alternar ferramenta">
       <span class="hub-switch-label">Ferramentas</span>
-      <a href="../cargoquery/index.html?_lh=20261207-loghub-transferencia-v1-11">CargoQuery</a>
-      <a href="../separador/index.html?_lh=20261207-loghub-transferencia-v1-11">Separador</a>
-      <a href="../importar-caixas/index.html?_lh=20261207-loghub-transferencia-v1-11" aria-current="page">Importar Caixas</a>
-      <a href="../transferencia-rapida/index.html?_lh=20261207-loghub-transferencia-v1-11">Transferência</a>
+      <a href="../cargoquery/index.html?_lh=20261209-loghub-importar-edicao-v1-12">CargoQuery</a>
+      <a href="../separador/index.html?_lh=20261209-loghub-importar-edicao-v1-12">Separador</a>
+      <a href="../importar-caixas/index.html?_lh=20261209-loghub-importar-edicao-v1-12" aria-current="page">Importar Caixas</a>
+      <a href="../transferencia-rapida/index.html?_lh=20261209-loghub-importar-edicao-v1-12">Transferência</a>
     </div>
   </div>
 </nav>
 <header>
   <h1>Gerador de CSV – Importar Caixas</h1>
-  <p>Cole as linhas copiadas da planilha → confira → baixe o CSV pronto para importar no sistema.</p>
+  <p>Cole ou importe as linhas da planilha, ou digite caixa por caixa → corrija na pré-visualização → baixe o CSV pronto para importar no sistema.</p>
 </header>
 <main>
   <section class="card">
@@ -66,6 +66,13 @@
       <label>Expedição (opcional)<input id="expedicao"></label>
       <label>Pedido (opcional)<input id="pedido"></label>
       <label>UdC (opcional)<input id="udc"></label>
+    </div>
+    <div class="row fixos-extras" id="fixosExtras"></div>
+    <div class="fixos-add">
+      <select id="novoFixo" aria-label="Adicionar campo fixo">
+        <option value="">＋ Adicionar campo fixo…</option>
+      </select>
+      <span class="hint">Para quando todas as caixas têm o mesmo produto, lote, pallet ou peso. O valor fixo só preenche as linhas que vieram <b>sem</b> esse dado.</span>
     </div>
     <div class="hint">A Filial fica salva neste computador para a próxima vez. Quantidade = 1 e Status = ENTRADA são preenchidos automaticamente.</div>
   </section>
@@ -83,10 +90,28 @@
     <textarea id="entrada" placeholder="Item	Lote	RG Pallet	RG Caixa	Peso Pad.	Peso Liq.	Peso Bru.	Pes. Min.	Pes. Max.
 00156	LOTE00001	000000000000000301	000000000000000101	11	10,082	10,32	9	11"></textarea>
     <div class="hint">Pode colar com ou sem a linha de cabeçalho. Vírgula vira ponto automaticamente nos pesos.</div>
+
+    <details class="manual" id="manual">
+      <summary>＋ Adicionar caixa manualmente</summary>
+      <form class="manual-grid" id="formManual" autocomplete="off">
+        <label>Produto (Item)<input id="m-item" data-campo="item" placeholder="00156"></label>
+        <label>Lote<input id="m-lote" data-campo="lote" placeholder="LOTE00001"></label>
+        <label>RG Pallet<input id="m-pallet" data-campo="pallet" inputmode="numeric"></label>
+        <label>RG Caixa<input id="m-caixa" data-campo="caixa" inputmode="numeric"></label>
+        <label>Peso Líquido<input id="m-liq" data-campo="liq" inputmode="decimal" placeholder="10,082"></label>
+        <label>Peso Bruto<input id="m-bru" data-campo="bru" inputmode="decimal" placeholder="10,32"></label>
+        <div class="manual-acoes">
+          <button type="submit" class="pri">Adicionar caixa</button>
+          <span class="hint" id="manualInfo">Enter adiciona. Produto, Lote e RG Pallet continuam preenchidos para a próxima caixa.</span>
+        </div>
+      </form>
+    </details>
+
     <div class="btns">
       <button class="pri" id="baixar" disabled>⬇ Baixar CSV</button>
       <button id="copiar" disabled>Copiar CSV</button>
       <button id="conferirExcel" type="button" disabled>Conferir no Excel (.xlsx)</button>
+      <button id="desfazer" type="button" disabled title="Desfaz a última adição, edição, remoção ou limpeza">↶ Desfazer</button>
       <button id="limpar">Limpar</button>
     </div>
     <p class="hint" id="lotesInfo" aria-live="polite">Até 4.500 caixas: CSV único. Acima disso: ZIP com arquivos numerados.</p>
@@ -98,6 +123,7 @@
 
   <section class="card">
     <h2>3. Pré-visualização (<span id="qtd">0</span> caixas)</h2>
+    <p class="hint prev-dica">Clique numa célula de Produto, Lote, Pallet, RG Caixa ou pesos para corrigir. Enter salva, Esc cancela, Tab vai para a próxima. ⧉ duplica a caixa (com RG Caixa em branco) e ✕ remove.</p>
     <div class="tbl"><table id="prev"></table></div>
   </section>
 </main>
@@ -142,20 +168,54 @@ function detectarColunas(cab){
   return idx;
 }
 
+// Campos de cada caixa que podem ser digitados, editados ou fixados (chave de SRC -> coluna do CSV)
+const CAMPOS = [
+  {k:"item",   col:"Produto",      rot:"Produto (Item)"},
+  {k:"lote",   col:"Lote",         rot:"Lote"},
+  {k:"pallet", col:"Nr Pallet",    rot:"Nr Pallet (RG Pallet)"},
+  {k:"caixa",  col:"Rg Caixa",     rot:"RG Caixa"},
+  {k:"liq",    col:"Peso Líquido", rot:"Peso Líquido", peso:true},
+  {k:"bru",    col:"Peso Bruto",   rot:"Peso Bruto",   peso:true},
+];
+const CAMPO_POR_COL = Object.fromEntries(CAMPOS.map(c => [c.col, c]));
+const EDITAVEIS = new Set(CAMPOS.map(c => c.col));
+// RG Caixa é único por caixa, por isso não pode ser campo fixo.
+const FIXOS_EXTRA = CAMPOS.filter(c => c.k !== "caixa");
+// Cabeçalho usado quando a lista começa vazia (o mesmo que a importação de arquivo gera).
+const CAB_PADRAO = ["Item","Lote","RG Pallet","RG Caixa","Peso Pad.","Peso Liq.","Peso Bru.","Pes. Min.","Pes. Max."];
+
+// O campo de texto continua sendo a fonte única dos dados: adicionar, editar,
+// duplicar e remover reescrevem as linhas dele, e o resto da página segue igual.
+function lerEntrada(){
+  const linhas = $("entrada").value.replace(/\r/g,"").split("\n").filter(l => l.trim() !== "");
+  let idx = detectarColunas([]), temCab = false;
+  if (linhas.length && /item|lote|rg caixa/i.test(linhas[0]) && !/^\d/.test(linhas[0].trim())){
+    idx = detectarColunas(linhas[0].split("\t"));
+    temCab = true;
+  }
+  return {linhas, idx, temCab};
+}
+function definirCelula(celulas, idx, k, valor){
+  const i = idx[k];
+  while (celulas.length <= i) celulas.push("");
+  celulas[i] = String(valor ?? "").replace(/[\t\r\n]+/g, " ").trim();
+}
+function lerFixosExtras(){
+  const v = {};
+  for (const f of FIXOS_EXTRA){ const el = $("fixo-" + f.k); if (el && el.value.trim()) v[f.k] = el.value.trim(); }
+  return v;
+}
+
 function processar(){
-  const texto = $("entrada").value.replace(/\r/g,"");
-  let linhas = texto.split("\n").filter(l => l.trim() !== "");
+  const {linhas: todas, idx, temCab} = lerEntrada();
+  const linhas = temCab ? todas.slice(1) : todas;
+  const base = temCab ? 1 : 0;
   const filial = $("filial").value.trim();
   const fixos = {exp:$("expedicao").value.trim(), ped:$("pedido").value.trim(), udc:$("udc").value.trim()};
+  const extras = lerFixosExtras();
   try { localStorage.setItem("importarCaixas.filial", filial); } catch(e){}
 
   const msgs = [];
-  let idx = detectarColunas([]);
-  if (linhas.length && /item|lote|rg caixa/i.test(linhas[0]) && !/^\d/.test(linhas[0].trim())){
-    idx = detectarColunas(linhas[0].split("\t"));
-    linhas = linhas.slice(1);
-  }
-
   const registros = [];
   const vistos = new Map();
   let erros = 0, dups = 0;
@@ -168,8 +228,12 @@ function processar(){
       "Rg Caixa": c[idx.caixa]||"",
       "Peso Líquido": pesoParaPonto(c[idx.liq]), "Peso Bruto": pesoParaPonto(c[idx.bru]),
       "UdC": fixos.udc, "Quantidade de Caixas": "1", "Status da Caixa": "ENTRADA",
-      _bad: new Set(), _dup: false, _linha: n+1
+      _bad: new Set(), _fixo: new Set(), _dup: false, _linha: n+1, _src: n + base
     };
+    // Campos fixos extras: só preenchem o que veio vazio.
+    for (const f of FIXOS_EXTRA){
+      if (extras[f.k] && !r[f.col]){ r[f.col] = f.peso ? pesoParaPonto(extras[f.k]) : extras[f.k]; r._fixo.add(f.col); }
+    }
     for (const k of REQUIRED){ if (!r[k]) r._bad.add(k); }
     for (const k of ["Peso Líquido","Peso Bruto"]){ if (r[k] && !pesoValido(r[k])) r._bad.add(k); }
     if (r["Peso Líquido"] && r["Peso Bruto"] && pesoValido(r["Peso Líquido"]) && pesoValido(r["Peso Bruto"])
@@ -192,9 +256,18 @@ function processar(){
 
   // Pré-visualização
   const prev = $("prev");
-  prev.innerHTML = "<tr><th>#</th>" + HEADER.map(h=>`<th>${h}</th>`).join("") + "</tr>" +
-    registros.map((r,i)=>`<tr class="${r._dup?'dup':''}"><td>${i+1}</td>` +
-      HEADER.map(h=>`<td class="${r._bad.has(h)?'bad':''}">${esc(r[h])||(r._bad.has(h)?'(vazio)':'')}</td>`).join("") + "</tr>").join("");
+  prev.innerHTML = "<thead><tr><th>#</th>" + HEADER.map(h=>`<th>${h}</th>`).join("") + '<th class="acoes-col">Ações</th></tr></thead><tbody>' +
+    registros.map((r,i)=>`<tr class="${r._dup?'dup':''}" data-src="${r._src}"><td>${i+1}</td>` +
+      HEADER.map(h=>{
+        const cls = [];
+        if (r._bad.has(h)) cls.push("bad");
+        if (r._fixo.has(h)) cls.push("fixo");
+        const ed = EDITAVEIS.has(h);
+        if (ed) cls.push("ed");
+        const extra = ed ? ` data-col="${h}" tabindex="0"` + (r._fixo.has(h) ? ' title="Preenchido pelo campo fixo. Clique para definir um valor só para esta caixa."' : '') : '';
+        return `<td class="${cls.join(" ")}"${extra}>${esc(r[h])||(r._bad.has(h)?'(vazio)':'')}</td>`;
+      }).join("") +
+      `<td class="acoes-col"><div class="acoes-btns"><button type="button" class="mini" data-acao="dup" title="Duplicar caixa ${i+1}" aria-label="Duplicar caixa ${i+1}">⧉</button><button type="button" class="mini perigo" data-acao="del" title="Remover caixa ${i+1}" aria-label="Remover caixa ${i+1}">✕</button></div></td></tr>`).join("") + "</tbody>";
   $("qtd").textContent = registros.length;
 
   const ok = registros.length > 0 && filial && erros === 0;
@@ -206,6 +279,8 @@ function processar(){
   else if (ok){ st.className = "status " + (dups?"warn":"ok"); st.textContent = `✔ ${registros.length} caixa(s) prontas para exportar.`; }
   else { st.className="status err"; st.textContent = "✖ Corrija os itens abaixo antes de exportar."; }
   $("msgs").innerHTML = msgs.map(m=>`<li class="${m.w?'w':''}">${esc(m.t)}</li>`).join("");
+  // Avisa os scripts de exportação (ZIP / Excel) que os dados mudaram.
+  document.dispatchEvent(new Event("importarcaixas:atualizado"));
 }
 
 function esc(s){ return String(s??"").replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
@@ -227,14 +302,160 @@ $("copiar").onclick = async () => {
   try { await navigator.clipboard.writeText(csvAtual); $("status").textContent = "✔ CSV copiado."; }
   catch(e){ $("status").textContent = "Não foi possível copiar – use o botão Baixar."; }
 };
-$("limpar").onclick = () => { $("entrada").value = ""; processar(); $("entrada").focus(); };
+/* ---------- desfazer ---------- */
+// Guarda o texto antes de cada ação da ferramenta. Se a pessoa digitar no campo
+// por conta própria, o histórico é descartado para não apagar o que ela escreveu.
+let historico = [], valorEsperado = null;
+function gravar(linhas){
+  const ta = $("entrada");
+  historico.push(ta.value);
+  if (historico.length > 50) historico.shift();
+  ta.value = linhas.join("\n");
+  valorEsperado = ta.value;
+  $("desfazer").disabled = false;
+  ta.dispatchEvent(new Event("input", {bubbles:true}));
+}
+$("desfazer").onclick = () => {
+  if (!historico.length) return;
+  const ta = $("entrada");
+  ta.value = historico.pop();
+  valorEsperado = ta.value;
+  $("desfazer").disabled = !historico.length;
+  ta.dispatchEvent(new Event("input", {bubbles:true}));
+};
+$("entrada").addEventListener("input", () => {
+  if (valorEsperado !== null && $("entrada").value !== valorEsperado){ historico = []; valorEsperado = null; $("desfazer").disabled = true; }
+});
+
+$("limpar").onclick = () => { if ($("entrada").value.trim()) gravar([]); else processar(); $("entrada").focus(); };
+
+/* ---------- adicionar caixa manualmente ---------- */
+$("formManual").addEventListener("submit", e => {
+  e.preventDefault();
+  const vals = {};
+  for (const c of CAMPOS) vals[c.k] = $("m-" + c.k).value.trim();
+  if (!Object.values(vals).some(Boolean)){ $("manualInfo").textContent = "Preencha ao menos um campo da caixa."; return; }
+  let L = lerEntrada();
+  if (!L.linhas.length) L = {linhas:[CAB_PADRAO.join("\t")], idx:detectarColunas(CAB_PADRAO), temCab:true};
+  const largura = L.temCab ? L.linhas[0].split("\t").length : Math.max(...Object.values(L.idx)) + 1;
+  const celulas = new Array(largura).fill("");
+  for (const c of CAMPOS) if (vals[c.k]) definirCelula(celulas, L.idx, c.k, vals[c.k]);
+  L.linhas.push(celulas.join("\t"));
+  gravar(L.linhas);
+  for (const k of ["caixa","liq","bru"]) $("m-" + k).value = "";
+  $("manualInfo").textContent = `✔ Caixa adicionada (${L.linhas.length - (L.temCab ? 1 : 0)} na lista).`;
+  $("m-caixa").focus();
+});
+
+/* ---------- editar, duplicar e remover na pré-visualização ---------- */
+function celula(src, col){ return $("prev").querySelector(`tr[data-src="${src}"] td[data-col="${col}"]`); }
+function abrirVizinha(src, col, passo){
+  const tr = $("prev").querySelector(`tr[data-src="${src}"]`);
+  if (!tr) return;
+  const cels = [...$("prev").querySelectorAll("td.ed")];
+  const atual = cels.indexOf(celula(src, col));
+  const alvo = cels[atual + passo];
+  if (alvo) editarCelula(alvo);
+}
+function editarCelula(td){
+  if (!td || td.querySelector("input")) return;
+  const src = +td.parentElement.dataset.src, col = td.dataset.col, campo = CAMPO_POR_COL[col];
+  const L = lerEntrada();
+  if (!L.linhas[src]) return;
+  const original = (L.linhas[src].split("\t")[L.idx[campo.k]] || "").trim();
+  const inp = document.createElement("input");
+  inp.className = "cel-edit";
+  inp.value = original;
+  inp.setAttribute("aria-label", `Editar ${campo.rot}`);
+  if (campo.peso) inp.inputMode = "decimal";
+  td.textContent = "";
+  td.append(inp);
+  inp.focus(); inp.select();
+  let feito = false;
+  const salvar = passo => {
+    if (feito) return;
+    feito = true;
+    const novo = inp.value.replace(/[\t\r\n]+/g, " ").trim();
+    if (novo !== original){
+      const A = lerEntrada();
+      const cels = A.linhas[src].split("\t");
+      definirCelula(cels, A.idx, campo.k, novo);
+      A.linhas[src] = cels.join("\t");
+      gravar(A.linhas);
+    } else processar();
+    if (passo) abrirVizinha(src, col, passo);
+    else { const c = celula(src, col); if (c) c.focus(); }
+  };
+  inp.addEventListener("keydown", e => {
+    if (e.key === "Enter"){ e.preventDefault(); salvar(0); }
+    else if (e.key === "Tab"){ e.preventDefault(); salvar(e.shiftKey ? -1 : 1); }
+    else if (e.key === "Escape"){ e.preventDefault(); feito = true; processar(); const c = celula(src, col); if (c) c.focus(); }
+  });
+  inp.addEventListener("blur", () => salvar(0));
+}
+function acaoLinha(src, acao){
+  const L = lerEntrada();
+  if (!L.linhas[src]) return;
+  if (acao === "del"){
+    L.linhas.splice(src, 1);
+    if (L.temCab && L.linhas.length === 1) L.linhas = [];
+    gravar(L.linhas);
+  } else if (acao === "dup"){
+    const cels = L.linhas[src].split("\t");
+    definirCelula(cels, L.idx, "caixa", "");
+    L.linhas.splice(src + 1, 0, cels.join("\t"));
+    gravar(L.linhas);
+    editarCelula(celula(src + 1, "Rg Caixa"));
+  }
+}
+$("prev").addEventListener("click", e => {
+  const b = e.target.closest("button[data-acao]");
+  if (b){ acaoLinha(+b.closest("tr").dataset.src, b.dataset.acao); return; }
+  const td = e.target.closest("td.ed");
+  if (td) editarCelula(td);
+});
+$("prev").addEventListener("keydown", e => {
+  if (e.target.matches && e.target.matches("td.ed") && (e.key === "Enter" || e.key === "F2")){ e.preventDefault(); editarCelula(e.target); }
+});
+
+/* ---------- campos fixos extras ---------- */
+function montarSeletorFixos(){
+  const sel = $("novoFixo");
+  sel.length = 1;
+  for (const f of FIXOS_EXTRA) if (!$("fixo-" + f.k)) sel.add(new Option(f.rot, f.k));
+  sel.disabled = sel.length === 1;
+}
+function adicionarFixo(k){
+  const f = FIXOS_EXTRA.find(x => x.k === k);
+  if (!f || $("fixo-" + k)) return;
+  const label = document.createElement("label");
+  label.className = "fixo-extra";
+  label.append(document.createTextNode(f.rot + " (fixo)"));
+  const linha = document.createElement("span");
+  linha.className = "fixo-linha";
+  const inp = document.createElement("input");
+  inp.id = "fixo-" + k;
+  if (f.peso){ inp.inputMode = "decimal"; inp.placeholder = "ex: 10,5"; }
+  inp.addEventListener("input", processar);
+  const rem = document.createElement("button");
+  rem.type = "button"; rem.className = "mini perigo"; rem.textContent = "✕";
+  rem.title = "Remover campo fixo " + f.rot; rem.setAttribute("aria-label", rem.title);
+  rem.onclick = () => { label.remove(); montarSeletorFixos(); processar(); };
+  linha.append(inp, rem);
+  label.append(linha);
+  $("fixosExtras").append(label);
+  montarSeletorFixos();
+  inp.focus();
+}
+$("novoFixo").addEventListener("change", e => { const k = e.target.value; e.target.value = ""; if (k) adicionarFixo(k); });
+montarSeletorFixos();
 
 ["entrada","filial","expedicao","pedido","udc"].forEach(id => $(id).addEventListener("input", processar));
 processar();
 </script>
 <script src="../../assets/jszip.min.js?v=1-4"></script>
 <script src="../../assets/importar-caixas-file.js?v=1-4"></script>
-<script src="../../assets/importar-caixas-export.js?v=1-5"></script>
-<script src="../../assets/help.js?v=1-6" defer></script>
+<script src="../../assets/importar-caixas-export.js?v=1-6"></script>
+<script src="../../assets/help.js?v=1-7" defer></script>
 <script src="../../assets/nav-sync.js?v=1-3" defer></script></body>
 </html>
