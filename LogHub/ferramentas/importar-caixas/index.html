@@ -36,21 +36,21 @@
   ul.msgs{margin:8px 0 0;padding-left:18px;color:var(--err)}
   ul.msgs li.w{color:var(--warn)}
 </style>
-<meta name="logihub-build" content="20261209-loghub-importar-edicao-v1-12"><link rel="stylesheet" href="../../assets/tools.css"><link rel="stylesheet" href="../../assets/importar-caixas-ui.css?v=1-4"><link rel="stylesheet" href="../../assets/importar-caixas-edicao.css?v=1-0"><link rel="stylesheet" href="../../assets/help.css?v=1-6">  <link rel="stylesheet" href="../../assets/scrollbars.css?v=1-7">
+<meta name="logihub-build" content="20261209-loghub-importar-botao-v1-12-1"><link rel="stylesheet" href="../../assets/tools.css"><link rel="stylesheet" href="../../assets/importar-caixas-ui.css?v=1-4"><link rel="stylesheet" href="../../assets/importar-caixas-edicao.css?v=1-1"><link rel="stylesheet" href="../../assets/help.css?v=1-6">  <link rel="stylesheet" href="../../assets/scrollbars.css?v=1-7">
 </head>
 <body data-logihub-page="tool" data-loghub-style="importar"><nav id="loghub-nav" aria-label="Navegação do LogHub">
   <div class="hub-nav-inner">
     <div class="hub-identity">
-      <a class="hub-brand" href="../../index.html?_lh=20261209-loghub-importar-edicao-v1-12" aria-label="LogHub - página inicial"><span class="hub-mark" aria-hidden="true">◇</span><span>Log<strong>Hub</strong></span></a>
+      <a class="hub-brand" href="../../index.html?_lh=20261209-loghub-importar-botao-v1-12-1" aria-label="LogHub - página inicial"><span class="hub-mark" aria-hidden="true">◇</span><span>Log<strong>Hub</strong></span></a>
       <span class="hub-divider" aria-hidden="true"></span>
-      <a class="hub-home" href="../../index.html?_lh=20261209-loghub-importar-edicao-v1-12"><span class="hub-arrow" aria-hidden="true">←</span> Voltar ao painel</a>
+      <a class="hub-home" href="../../index.html?_lh=20261209-loghub-importar-botao-v1-12-1"><span class="hub-arrow" aria-hidden="true">←</span> Voltar ao painel</a>
     </div>
     <div class="hub-links" aria-label="Alternar ferramenta">
       <span class="hub-switch-label">Ferramentas</span>
-      <a href="../cargoquery/index.html?_lh=20261209-loghub-importar-edicao-v1-12">CargoQuery</a>
-      <a href="../separador/index.html?_lh=20261209-loghub-importar-edicao-v1-12">Separador</a>
-      <a href="../importar-caixas/index.html?_lh=20261209-loghub-importar-edicao-v1-12" aria-current="page">Importar Caixas</a>
-      <a href="../transferencia-rapida/index.html?_lh=20261209-loghub-importar-edicao-v1-12">Transferência</a>
+      <a href="../cargoquery/index.html?_lh=20261209-loghub-importar-botao-v1-12-1">CargoQuery</a>
+      <a href="../separador/index.html?_lh=20261209-loghub-importar-botao-v1-12-1">Separador</a>
+      <a href="../importar-caixas/index.html?_lh=20261209-loghub-importar-botao-v1-12-1" aria-current="page">Importar Caixas</a>
+      <a href="../transferencia-rapida/index.html?_lh=20261209-loghub-importar-botao-v1-12-1">Transferência</a>
     </div>
   </div>
 </nav>
@@ -91,8 +91,8 @@
 00156	LOTE00001	000000000000000301	000000000000000101	11	10,082	10,32	9	11"></textarea>
     <div class="hint">Pode colar com ou sem a linha de cabeçalho. Vírgula vira ponto automaticamente nos pesos.</div>
 
-    <details class="manual" id="manual">
-      <summary>＋ Adicionar caixa manualmente</summary>
+    <details class="manual" id="manual" open>
+      <summary><span class="manual-titulo">＋ Adicionar caixa manualmente</span><span class="manual-sub">sem planilha, uma caixa por vez</span></summary>
       <form class="manual-grid" id="formManual" autocomplete="off">
         <label>Produto (Item)<input id="m-item" data-campo="item" placeholder="00156"></label>
         <label>Lote<input id="m-lote" data-campo="lote" placeholder="LOTE00001"></label>
@@ -122,7 +122,7 @@
   </section>
 
   <section class="card">
-    <h2>3. Pré-visualização (<span id="qtd">0</span> caixas)</h2>
+    <h2 class="prev-titulo"><span>3. Pré-visualização (<span id="qtd">0</span> caixas)</span><button type="button" class="pri" id="irManual">＋ Adicionar caixa</button></h2>
     <p class="hint prev-dica">Clique numa célula de Produto, Lote, Pallet, RG Caixa ou pesos para corrigir. Enter salva, Esc cancela, Tab vai para a próxima. ⧉ duplica a caixa (com RG Caixa em branco) e ✕ remove.</p>
     <div class="tbl"><table id="prev"></table></div>
   </section>
@@ -345,6 +345,13 @@ $("formManual").addEventListener("submit", e => {
   for (const k of ["caixa","liq","bru"]) $("m-" + k).value = "";
   $("manualInfo").textContent = `✔ Caixa adicionada (${L.linhas.length - (L.temCab ? 1 : 0)} na lista).`;
   $("m-caixa").focus();
+});
+
+$("irManual").addEventListener("click", () => {
+  $("manual").open = true;
+  $("manual").scrollIntoView({behavior:"smooth", block:"center"});
+  const alvo = $("m-item").value ? $("m-caixa") : $("m-item");
+  setTimeout(() => alvo.focus({preventScroll:true}), 350);
 });
 
 /* ---------- editar, duplicar e remover na pré-visualização ---------- */
