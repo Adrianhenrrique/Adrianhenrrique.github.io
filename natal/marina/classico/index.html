@@ -466,5 +466,14 @@ $('dlgF').onsubmit=e=>{e.preventDefault();const v=$('inName').value.trim();if(v)
 addEventListener('keydown',e=>{if(e.key==='Escape')dlg.classList.remove('show')});
 }
 </script>
-</body>
+<style>#lk{position:fixed;inset:0;z-index:99;display:grid;place-items:center;text-align:center;background:radial-gradient(80% 60% at 50% 100%,#1f4d3a,#0b1a14 70%);color:#fff7ec;padding:20px;font-family:Figtree,sans-serif}
+#lk h2{font-family:Shrikhand,serif;font-weight:400;font-size:clamp(30px,7vw,48px);margin:0 0 10px}#lk p{font-family:Caveat,cursive;font-size:28px;color:#ffd23f;margin:0 0 18px}
+#lk .cd{display:flex;gap:10px;justify-content:center}#lk .c{min-width:64px;padding:10px 8px;border-radius:16px;background:rgba(0,0,0,.35);border:2px solid rgba(255,210,63,.45)}
+#lk .c b{display:block;font-family:Shrikhand,serif;font-weight:400;font-size:clamp(28px,7vw,44px)}#lk .c small{color:#ffd23f;font-size:12px}
+#lk button{margin-top:22px;border:2px solid #ffd23f;background:none;color:#ffd23f;border-radius:99px;padding:10px 20px;min-height:44px;font:inherit;cursor:pointer}</style>
+<script>{const T=Date.parse('2026-12-25T00:00:00-03:00'),DEMO=true;let off=0;
+if(location.hash.slice(1).toLowerCase()!=='previa'){const t0=Date.now();fetch(location.pathname+'?t='+t0,{method:'HEAD',cache:'no-store'}).then(r=>{const d=Date.parse(r.headers.get('date')||'');if(d)off=d-(t0+Date.now())/2}).catch(()=>{});
+if(Date.now()<T){const o=document.createElement('div');o.id='lk';o.innerHTML='<div><h2>Seu presente abre no Natal</h2><p>falta pouco…</p><div class="cd" id="lkc"></div>'+(DEMO?'<button id="lks">ver agora (demonstração)</button>':'')+'</div>';document.body.appendChild(o);
+const f=()=>{const ms=T-(Date.now()+off);if(ms<=0){o.remove();clearInterval(iv);return}const s=Math.floor(ms/1000);document.getElementById('lkc').innerHTML=[[Math.floor(s/86400),'dias'],[Math.floor(s/3600)%24,'horas'],[Math.floor(s/60)%60,'min'],[s%60,'seg']].map(([v,l])=>'<div class="c"><b>'+String(v).padStart(2,'0')+'</b><small>'+l+'</small></div>').join('')};
+const iv=setInterval(f,500);f();if(DEMO)document.getElementById('lks').onclick=()=>{o.remove();clearInterval(iv)}}}}</script></body>
 </html>
